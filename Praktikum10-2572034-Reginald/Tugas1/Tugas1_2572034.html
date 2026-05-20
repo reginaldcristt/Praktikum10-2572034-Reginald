@@ -1,0 +1,174 @@
+<!-- 2572034 - Reginald Cristoval Surya Pratama -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Game - 2572034</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #navbar {
+            background-color: black;
+            color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 44px);
+            background-color: #f0f0f0;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        #overlay button {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #game-over-text {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .target {
+            position: absolute; 
+            transform: translate(-50%, -50%); 
+            user-select: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="navbar">
+        <div>Waktu: <span id="time-left">30</span>s</div>
+        <div>Skor: <span id="score">0</span></div>
+    </div>
+
+    <div id="game-area">
+        <div id="overlay">
+            <div id="game-over-text" class="hidden"></div>
+            <button id="start-btn">Mulai Bermain</button>
+            <button id="restart-btn" class="hidden">Restart</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let gameTimer;
+        let spawnTimer;
+
+        const gameArea = document.getElementById('game-area');
+        const timeLeftSpan = document.getElementById('time-left');
+        const scoreSpan = document.getElementById('score');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const gameOverText = document.getElementById('game-over-text');
+
+        const targetTypes = [
+            { points: 10, size: 120 },
+            { points: 20, size: 100 },
+            { points: 50, size: 80 }
+        ];
+
+        startBtn.addEventListener('click', () => {
+            score = 0;
+            timeLeft = 30;
+            scoreSpan.textContent = score;
+            timeLeftSpan.textContent = timeLeft;
+            overlay.classList.add('hidden');
+
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timeLeftSpan.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            spawnTimer = setInterval(createTarget, 500);
+        });
+
+        restartBtn.addEventListener('click', () => {
+            location.reload();
+        });
+
+        function createTarget() {
+            const target = document.createElement('img');
+
+            const type = targetTypes[Math.floor(Math.random() * targetTypes.length)];
+            
+            target.src = 'mole.png'; 
+            target.classList.add('target');
+            target.style.width = type.size + 'px';
+            target.style.height = type.size + 'px';
+
+            const x = Math.random() * (gameArea.clientWidth - type.size) + (type.size / 2);
+            const y = Math.random() * (gameArea.clientHeight - type.size) + (type.size / 2);
+            
+            target.style.left = x + 'px';
+            target.style.top = y + 'px';
+
+            target.addEventListener('click', () => {
+                score += type.points;
+                scoreSpan.textContent = score;
+                target.remove();
+            });
+
+            setTimeout(() => {
+                if (target.parentNode) {
+                    target.remove();
+                }
+            }, 1500);
+
+            gameArea.appendChild(target);
+        }
+
+        function endGame() {
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            
+            document.querySelectorAll('.target').forEach(t => t.remove());
+
+            gameOverText.textContent = "Game Over! Skor Akhir: " + score;
+            gameOverText.classList.remove('hidden');
+            startBtn.classList.add('hidden');
+            restartBtn.classList.remove('hidden');
+            overlay.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

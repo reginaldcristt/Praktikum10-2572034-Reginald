@@ -1,0 +1,205 @@
+<!-- 2572034 - Reginald Cristoval Surya Pratama -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Converter  - 2572034</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .converter-panel { 
+            display: none; 
+            margin-top: 15px;
+        }
+        .converter-panel.active { 
+            display: block; 
+        }
+        .result-box, .formula-note { 
+            display: none; 
+            margin-top: 10px;
+        }
+        .error {
+            color: red;
+            font-size: 0.9rem;
+        }
+        button {
+            margin-top: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Unit Converter</h1>
+    <p>Konversi satuan suhu, panjang, dan berat dengan mudah</p>
+    
+    <div>
+        <button onclick="gantiTab('suhu')">Suhu</button>
+        <button onclick="gantiTab('panjang')">Panjang</button>
+        <button onclick="gantiTab('berat')">Berat</button>
+    </div>
+
+    <div id="panel-suhu" class="converter-panel active">
+        <h3>Suhu</h3>
+        Dari: 
+        <select id="suhu-dari">
+            <option value="C">Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+        </select>
+        <button onclick="swap('suhu-dari', 'suhu-ke')">Tukar</button>
+        Ke: 
+        <select id="suhu-ke">
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="C">Celsius (°C)</option>
+            <option value="K">Kelvin (K)</option>
+        </select>
+        <br><br>
+        Nilai: <input type="number" id="suhu-input" placeholder="Contoh 100">
+        <span id="suhu-error" class="error"></span>
+        <br><br>
+        <button onclick="konversi('suhu')">Konversi</button>
+        
+        <div id="suhu-result-box" class="result-box"></div>
+        <div id="suhu-formula-note" class="formula-note"></div>
+    </div>
+
+    <div id="panel-panjang" class="converter-panel">
+        <h3>Panjang</h3>
+        Dari: 
+        <select id="panjang-dari">
+            <option value="m">Meter</option>
+            <option value="km">Kilometer</option>
+            <option value="cm">Centimeter</option>
+            <option value="mm">Millimeter</option>
+        </select>
+        <button onclick="swap('panjang-dari', 'panjang-ke')">Tukar</button>
+        Ke: 
+        <select id="panjang-ke">
+            <option value="km">Kilometer</option>
+            <option value="m">Meter</option>
+            <option value="cm">Centimeter</option>
+            <option value="mm">Millimeter</option>
+        </select>
+        <br><br>
+        Nilai: <input type="number" id="panjang-input" placeholder="Contoh 1000">
+        <span id="panjang-error" class="error"></span>
+        <br><br>
+        <button onclick="konversi('panjang')">Konversi</button>
+        
+        <div id="panjang-result-box" class="result-box"></div>
+        <div id="panjang-formula-note" class="formula-note"></div>
+    </div>
+
+    <div id="panel-berat" class="converter-panel">
+        <h3>Berat</h3>
+        Dari: 
+        <select id="berat-dari">
+            <option value="kg">Kilogram</option>
+            <option value="g">Gram</option>
+            <option value="mg">Milligram</option>
+        </select>
+        <button onclick="swap('berat-dari', 'berat-ke')">Tukar</button>
+        Ke: 
+        <select id="berat-ke">
+            <option value="g">Gram</option>
+            <option value="kg">Kilogram</option>
+            <option value="mg">Milligram</option>
+        </select>
+        <br><br>
+        Nilai: <input type="number" id="berat-input" placeholder="Contoh 5">
+        <span id="berat-error" class="error"></span>
+        <br><br>
+        <button onclick="konversi('berat')">Konversi</button>
+        
+        <div id="panel-berat-result-box" class="result-box"></div>
+        <div id="panel-berat-formula-note" class="formula-note"></div>
+    </div>
+
+    <script>
+        function gantiTab(tab) {
+            document.querySelectorAll('.converter-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+
+        function swap(idDari, idKe) {
+            const dari = document.getElementById(idDari);
+            const ke = document.getElementById(idKe);
+            let tmp = dari.value;
+            dari.value = ke.value;
+            ke.value = tmp;
+        }
+
+        function keC(nilai, dari) {
+            if (dari === "C") return nilai;
+            if (dari === "F") return (nilai - 32) * 5/9;
+            if (dari === "K") return nilai - 273.15;
+        }
+
+        function dariC(nilai, ke) {
+            if (ke === "C") return nilai;
+            if (ke === "F") return (nilai * 9/5) + 32;
+            if (ke === "K") return nilai + 273.15;
+        }
+
+        const keM = { m: 1, km: 1000, cm: 0.01, mm: 0.001 };
+        const keG = { g: 1, kg: 1000, mg: 0.001 };
+
+        function konversi(tipe) {
+            const inputVal = document.getElementById(tipe + '-input').value;
+            const errorSpan = document.getElementById(tipe + '-error');
+            const resBox = document.getElementById(tipe === 'berat' ? 'panel-berat-result-box' : tipe + '-result-box');
+            const formulaBox = document.getElementById(tipe === 'berat' ? 'panel-berat-formula-note' : tipe + '-formula-note');
+
+            if (inputVal === "") {
+                errorSpan.textContent = " Nilai tidak boleh kosong!";
+                resBox.style.display = "none";
+                formulaBox.style.display = "none";
+                return;
+            }
+            errorSpan.textContent = "";
+
+            const nilai = parseFloat(inputVal);
+            const dari = document.getElementById(tipe + '-dari').value;
+            const ke = document.getElementById(tipe + '-ke').value;
+            let hasil = 0;
+            let rumusText = "";
+
+            if (tipe === 'suhu') {
+                hasil = dariC(keC(nilai, dari), ke);
+                if(dari === 'C' && ke === 'F') rumusText = `°F = (°C × 9/5) + 32`;
+                else if(dari === 'F' && ke === 'C') rumusText = `°C = (°F - 32) × 5/9`;
+                else rumusText = `Konversi standar rumus suhu perantara Celsius.`;
+            } 
+            else if (tipe === 'panjang') {
+                let nilaiM = nilai * keM[dari];
+                hasil = nilaiM / keM[ke];
+                rumusText = `Faktor konversi perantara Meter`;
+            } 
+            else if (tipe === 'berat') {
+                let nilaiG = nilai * keG[dari];
+                hasil = nilaiG / keG[ke];
+                rumusText = `Faktor konversi perantara Gram`;
+            }
+
+            resBox.innerHTML = `<br><b>Hasil:</b> ${hasil.toFixed(2)}°${ke}`;
+            formulaBox.innerHTML = `${nilai}°${dari} = ${hasil.toFixed(2)}°${ke}<br><br>Rumus: ${rumusText}`;
+            
+            resBox.style.display = "block";
+            formulaBox.style.display = "block";
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const activePanel = document.querySelector('.converter-panel.active');
+                if (activePanel) {
+                    const tipe = activePanel.id.replace('panel-', '');
+                    konversi(tipe);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
